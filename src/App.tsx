@@ -1,6 +1,8 @@
 import {useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import Scene from './Scene';
+import Icon from './Icon';
+import {COLORS} from './models';
 import {State,Mat,MATS,TIERS,FACS,fresh,tick,plan,start,spend,makeOrder} from './game';
 import './style.css';
 const KEY='print-empire-v1';
@@ -21,7 +23,7 @@ function App(){
     <nav>{['Print farm','Orders','Inventory','Upgrades','Business'].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</nav>
     <p className="log">{s.log[0]}</p>
     {tab==='Print farm'&&<div className="farm">
-      <section className="view"><Scene p={pr.job?.p??0} shape={cur?.shape??0} layer={pr.job?.layer??x.layer}/>
+      <section className="view"><Scene p={pr.job?.p??0} shape={cur?.shape??0} color={COLORS[cur?.mat??'PLA']}/>
         <progress value={pr.job?.p??0}/><div>{pr.job?`Printing ${cur?.name}: ${Math.floor(pr.job.p*100)}%, ${Math.ceil((1-pr.job.p)*pr.job.dur)}s left, ${pr.job.g} g, nozzle 215°C, bed 60°C`:'Idle, nozzle 24°C'}</div></section>
       <section>
         <div>{s.printers.map(p=><button key={p.id} aria-pressed={p===pr} onClick={()=>setSel(p.id)}>#{p.id} {p.job?Math.floor(p.job.p*100)+'%':'idle'}</button>)}</div>
@@ -36,7 +38,7 @@ function App(){
           <p>{Math.ceil(e!.dur)}s, {e!.g} g, quality {e!.q}, failure risk {Math.round(e!.risk*100)}%</p>
           <button className="go" disabled={s.stock[cur.mat]<e!.g} onClick={()=>act(d=>start(d,pr.id,cur.id,x))}>{s.stock[cur.mat]<e!.g?`Not enough ${cur.mat}`:'Start print'}</button></>)}
       </section></div>}
-    {tab==='Orders'&&<ul>{s.orders.map(o=><li key={o.id}><span><b>{o.name}</b> × {o.qty} for {o.who.toLowerCase()}<br/>{o.mat}, {o.g} g each, ${o.pay}, due in {Math.ceil(o.due)}s</span>
+    {tab==='Orders'&&<ul>{s.orders.map(o=><li key={o.id}><Icon shape={o.shape} color={COLORS[o.mat]}/><span><b>{o.name}</b> × {o.qty} for {o.who.toLowerCase()}<br/>{o.mat}, {o.g} g each, ${o.pay}, due in {Math.ceil(o.due)}s</span>
       {o.on?<span>Accepted, {o.made}/{o.qty} made</span>:<span><button onClick={()=>act(d=>{d.orders.find(v=>v.id===o.id)!.on=true})}>Accept</button><button onClick={()=>act(d=>{d.orders=d.orders.filter(v=>v.id!==o.id)})}>Reject</button></span>}</li>)}</ul>}
     {tab==='Inventory'&&<ul>{(Object.keys(MATS) as Mat[]).map(m=><li key={m}><span><b>{m}</b>: {s.stock[m]} g</span><span>1 kg {buy(MATS[m].kg,'Filament',d=>{d.stock[m]+=1000})} 5 kg {buy(Math.round(MATS[m].kg*4.25),'Filament',d=>{d.stock[m]+=5000})}</span></li>)}</ul>}
     {tab==='Upgrades'&&<ul>{TIERS.map((t,i)=><li key={t.name}><span><b>{t.name}</b>: {t.speed}× speed, {Math.round(t.rel*100)}% reliable</span>{s.printers.length<FACS[s.fac].slots?buy(t.price,'Equipment',d=>{d.printers.push({id:d.next++,tier:i,wear:0})}):<span>No free slot</span>}</li>)}
