@@ -18,13 +18,13 @@ function App(){
   const buy=(cost:number,label:string,f:(d:State)=>void)=><button disabled={s.cash<cost} onClick={()=>act(d=>{spend(d,label,cost);f(d)})}>Buy for ${cost}</button>;
   const awards=[['First print',s.done>=1],['Zero waste: 20 in a row',s.streak>=20],['Print farm: 10 printers',s.printers.length>=10],['Industrialist',s.fac>=3]] as const;
   return <main>
-    <header><h1>Print Empire 3D</h1><b>${s.cash.toFixed(0)}</b><span>Reputation {s.rep}/100</span><span>Day {s.day+1}</span><span>{FACS[s.fac].name}</span>
+    <div className="top"><header><h1>Print Empire 3D</h1><b>${s.cash.toFixed(0)}</b><span>Reputation {s.rep}/100</span><span>Day {s.day+1}</span><span>{FACS[s.fac].name}</span>
       {[0,1,2,4].map(v=><button key={v} aria-pressed={speed===v} onClick={()=>setSpeed(v)}>{v?v+'×':'Pause'}</button>)}</header>
-    <nav>{['Print farm','Orders','Inventory','Upgrades','Business'].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</nav>
-    <p className="log">{s.log[0]}</p>
+    <nav>{['Print farm','Orders','Inventory','Upgrades','Business'].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</nav></div>
+    {tab!=='Print farm'&&<p className="log">{s.log[0]}</p>}
     {tab==='Print farm'&&<div className="farm">
-      <section className="view"><Scene p={pr.job?.p??0} shape={cur?.shape??0} color={COLORS[cur?.mat??'PLA']}/>
-        <progress value={pr.job?.p??0}/><div>{pr.job?`Printing ${cur?.name}: ${Math.floor(pr.job.p*100)}%, ${Math.ceil((1-pr.job.p)*pr.job.dur)}s left, ${pr.job.g} g, nozzle 215°C, bed 60°C`:'Idle, nozzle 24°C'}</div></section>
+      <section className="view"><p className="toast">{s.log[0]}</p><Scene p={pr.job?.p??0} shape={cur?.shape??0} color={COLORS[cur?.mat??'PLA']}/>
+        <div className="hud"><progress value={pr.job?.p??0}/><div>{pr.job?`Printing ${cur?.name}: ${Math.floor(pr.job.p*100)}%, ${Math.ceil((1-pr.job.p)*pr.job.dur)}s left, ${pr.job.g} g, nozzle 215°C, bed 60°C`:'Idle, nozzle 24°C'}</div></div></section>
       <section>
         <div>{s.printers.map(p=><button key={p.id} aria-pressed={p===pr} onClick={()=>setSel(p.id)}>#{p.id} {p.job?Math.floor(p.job.p*100)+'%':'idle'}</button>)}</div>
         <p>{TIERS[pr.tier].name}, wear {pr.wear}%</p>

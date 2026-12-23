@@ -37,7 +37,7 @@ const Room=()=><group>
   <Box p={[3,1.1,-2.25]} s={[2.2,1.3,.08]} c="#b98a58"/>{[2.3,2.8,3.3,3.8].map((x,i)=><group key={x}><Box p={[x,1,-2.17]} s={[.1,.6,.06]} c="#b9bfd6"/><Box p={[x,1.4,-2.17]} s={[.26,.22,.08]} c={['#e8475f','#ffd23f','#36c5d8','#8bd450'][i]}/></group>)}
   <Box p={[-3,.2,.3]} s={[.7,.7,.7]} c="#d9a066"/><Box p={[-3,.57,.3]} s={[.72,.05,.16]} c="#f0d7a0"/>
 </group>;
-function Orbit({a}:{a:number}){const cam=useThree(s=>s.camera);useFrame(()=>{cam.position.set(Math.sin(a)*7,4.2,Math.cos(a)*7);cam.lookAt(0,1.4,0)});return null}
+function Orbit({a}:{a:number}){const cam=useThree(s=>s.camera),size=useThree(s=>s.size);useFrame(()=>{const k=Math.max(1.2,1.35*size.height/size.width);cam.position.set(Math.sin(a)*6.1*k,1.5+2.4*k,Math.cos(a)*6.1*k);cam.lookAt(0,1.3,0)});return null}
 export default function Scene({p,shape,color}:{p:number;shape:number;color:string}){
   const [a,setA]=useState(.4);
   return <Canvas shadows="basic" flat dpr={.45} gl={{antialias:false,preserveDrawingBuffer:true}} camera={{fov:38}} style={{touchAction:'pan-y',cursor:'grab',imageRendering:'pixelated'}}
